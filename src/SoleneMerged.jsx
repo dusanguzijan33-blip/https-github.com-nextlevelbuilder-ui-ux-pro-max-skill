@@ -1,6 +1,8 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import capsuleDark from "./assets/capsule-cap-dark.jpg";
+import capsuleCream from "./assets/capsule-cap-cream.jpg";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -636,12 +638,12 @@ function IngredientBreakdown() {
 
           <div
             ref={capTopRef}
-            style={{ position: "absolute", left: "50%", marginLeft: -30, top: "calc(50% - 70px)", width: 60, height: 70, background: "#1C1917", borderRadius: "30px 30px 4px 4px", boxShadow: "0 6px 14px rgba(0,0,0,0.3), inset 0 2px 6px rgba(255,255,255,0.08)", zIndex: 3 }}
+            style={{ position: "absolute", left: "50%", marginLeft: -30, top: "calc(50% - 70px)", width: 60, height: 70, backgroundImage: `url(${capsuleDark})`, backgroundSize: "cover", backgroundPosition: "45% 35%", borderRadius: "30px 30px 4px 4px", boxShadow: "0 6px 14px rgba(0,0,0,0.3), inset 0 2px 6px rgba(255,255,255,0.08)", zIndex: 3 }}
           />
 
           <div
             ref={capBottomRef}
-            style={{ position: "absolute", left: "50%", marginLeft: -30, top: "50%", width: 60, height: 70, background: "#E8DCC4", borderRadius: "4px 4px 30px 30px", boxShadow: "0 6px 14px rgba(0,0,0,0.18), inset 0 -2px 6px rgba(0,0,0,0.08)", zIndex: 3 }}
+            style={{ position: "absolute", left: "50%", marginLeft: -30, top: "50%", width: 60, height: 70, backgroundImage: `url(${capsuleCream})`, backgroundSize: "cover", backgroundPosition: "55% 65%", borderRadius: "4px 4px 30px 30px", boxShadow: "0 6px 14px rgba(0,0,0,0.18), inset 0 -2px 6px rgba(0,0,0,0.08)", zIndex: 3 }}
           />
 
           <div
