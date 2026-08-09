@@ -3,6 +3,8 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import capsuleDark from "./assets/capsule-cap-dark.jpg";
 import capsuleCream from "./assets/capsule-cap-cream.jpg";
+import bottleInk from "./assets/solene-bottle-ink.jpg";
+import bottleAmber from "./assets/solene-bottle-amber.jpg";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -147,9 +149,12 @@ function SoleneBottle({ glassType = "ink", productName = "Magnesium", dose = "32
 
   const rotateY = 4 + scrollTilt + hoverTilt;
   const rotateX = -scrollTilt * 0.4;
-  const inkGradient = "linear-gradient(120deg, rgba(58,52,48,0.85) 0%, rgba(28,25,23,0.92) 35%, rgba(15,13,12,0.95) 65%, rgba(40,35,32,0.85) 100%)";
-  const amberGradient = "linear-gradient(120deg, rgba(150,92,15,0.85) 0%, rgba(110,64,8,0.92) 35%, rgba(70,38,4,0.95) 65%, rgba(140,86,18,0.85) 100%)";
-  const glassGradient = glassType === "amber" ? amberGradient : inkGradient;
+  const photo = glassType === "amber" ? bottleAmber : bottleInk;
+
+  // The label area on the photo is narrow, so long product names/doses
+  // (7 real formulas vary a lot in length) scale down to keep fitting.
+  const nameSize = Math.min(11, 11 * (22 / Math.max(productName.length, 1)));
+  const doseSize = Math.min(9.5, 9.5 * (17 / Math.max(dose.length, 1)));
 
   return (
     <div
@@ -165,34 +170,49 @@ function SoleneBottle({ glassType = "ink", productName = "Magnesium", dose = "32
         cursor: "pointer",
       }}
     >
-      <div style={{ position: "absolute", left: "50%", bottom: -26, width: 180, height: 30, transform: "translateX(-50%)", background: "radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.22) 55%, rgba(0,0,0,0) 75%)", filter: "blur(3px)" }} />
+      <img src={photo} alt={`Solene ${productName}`} draggable={false} style={{ display: "block", width: "100%", height: "auto", userSelect: "none" }} />
 
-      <div style={{ position: "relative", width: 88, height: 50, margin: "0 auto", borderRadius: "6px 6px 3px 3px", background: "linear-gradient(100deg,#8a6a1c 0%,#CA8A04 22%,#d9b14a 42%,#CA8A04 58%,#9a7420 78%,#c99f3e 92%,#8a6a1c 100%)", boxShadow: "inset 0 2px 3px rgba(255,255,255,0.25), inset 0 -3px 5px rgba(0,0,0,0.3), 0 4px 10px rgba(0,0,0,0.4)" }}>
-        <div style={{ position: "absolute", top: 8, left: 6, right: 6, height: 2, background: "rgba(255,255,255,0.2)", borderRadius: 1 }} />
+      {/* Overlays sit exactly where the AI-generated logo/name/dose were
+          masked out of the photo, so the label reads as one flat surface. */}
+      <div style={{ position: "absolute", left: "46.3%", top: "43.7%", transform: "translate(-50%,-50%)" }}>
+        <Seal size={44} color={C.gold} />
       </div>
 
-      <div style={{ width: 40, height: 20, margin: "0 auto", background: glassGradient, boxShadow: "inset 2px 0 4px rgba(255,255,255,0.15), inset -2px 0 6px rgba(0,0,0,0.4)" }} />
+      <div
+        style={{
+          position: "absolute",
+          left: "46%",
+          top: "73.7%",
+          transform: "translate(-50%,-50%)",
+          width: 134,
+          textAlign: "center",
+          fontFamily: "'Bodoni Moda', serif",
+          fontStyle: "normal",
+          fontWeight: 400,
+          fontSize: nameSize,
+          lineHeight: 1.15,
+          color: "#1C1917",
+          letterSpacing: "0.01em",
+        }}
+      >
+        {productName}
+      </div>
 
-      <div style={{ position: "relative", width: 184, height: 340, margin: "0 auto", borderRadius: "6px 6px 14px 14px", clipPath: "polygon(8% 0%, 92% 0%, 100% 6%, 100% 100%, 0% 100%, 0% 6%)", background: glassGradient, boxShadow: "inset 6px 0 18px rgba(255,255,255,0.08), inset -10px 0 26px rgba(0,0,0,0.55), inset 0 -20px 40px rgba(0,0,0,0.4), 0 20px 40px rgba(0,0,0,0.5)", overflow: "hidden" }}>
-        <div className="bottle-glass-shimmer" style={{ position: "absolute", top: "6%", left: "14%", width: "18%", height: "78%", borderRadius: "50%", background: "linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.05) 60%, transparent)", filter: "blur(6px)" }} />
-        <div style={{ position: "absolute", top: "10%", right: "10%", width: "8%", height: "40%", borderRadius: "50%", background: "rgba(255,255,255,0.25)", filter: "blur(5px)" }} />
-
-        <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: 170, height: 200, background: "#FAFAF9", borderRadius: 6, boxShadow: "0 6px 18px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(0,0,0,0.06)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 9, overflow: "hidden" }}>
-          <div className="bottle-label-shine" style={{ position: "absolute", top: 0, left: 0, width: "60%", height: "220%", background: "linear-gradient(100deg, transparent 40%, rgba(255,255,255,0.85) 50%, transparent 60%)", pointerEvents: "none" }} />
-          <div style={{ position: "absolute", inset: 9, border: "1px solid #CA8A04", borderRadius: 3, pointerEvents: "none" }} />
-          <svg width={26} height={26} viewBox="0 0 26 26" style={{ marginTop: 2 }}>
-            <circle cx="13" cy="13" r="10.5" fill="none" stroke="#CA8A04" strokeWidth="1" />
-            <circle cx="13" cy="13" r="1.4" fill="#CA8A04" />
-            <line x1="13" y1="1.5" x2="13" y2="4.5" stroke="#CA8A04" strokeWidth="1" />
-            <line x1="13" y1="21.5" x2="13" y2="24.5" stroke="#CA8A04" strokeWidth="1" />
-            <line x1="1.5" y1="13" x2="4.5" y2="13" stroke="#CA8A04" strokeWidth="1" />
-            <line x1="21.5" y1="13" x2="24.5" y2="13" stroke="#CA8A04" strokeWidth="1" />
-          </svg>
-          <div style={{ fontFamily: "'Bodoni Moda', serif", fontStyle: "italic", fontWeight: 500, fontSize: 28, color: "#1C1917", letterSpacing: "0.02em" }}>SOLENE</div>
-          <div style={{ width: 28, height: 1, background: "#CA8A04" }} />
-          <div style={{ fontFamily: "'Bodoni Moda', serif", fontStyle: "normal", fontWeight: 400, fontSize: 11, color: "#3b3736", letterSpacing: "0.02em", textAlign: "center" }}>{productName}</div>
-          <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: "#8a6206", letterSpacing: "0.05em" }}>{dose}</div>
-        </div>
+      <div
+        style={{
+          position: "absolute",
+          left: "47%",
+          top: "79.8%",
+          transform: "translate(-50%,-50%)",
+          width: 104,
+          textAlign: "center",
+          fontFamily: "'IBM Plex Mono', monospace",
+          fontSize: doseSize,
+          color: "#4a4542",
+          letterSpacing: "0.04em",
+        }}
+      >
+        {dose}
       </div>
     </div>
   );
@@ -732,21 +752,6 @@ export default function SoleneMerged() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,500&family=Newsreader:ital,wght@0,500;1,500&family=Archivo:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap');
         * { box-sizing: border-box; }
-        @keyframes bottleShineSweep {
-          0% { transform: translateX(-120%) translateY(-120%) rotate(20deg); opacity: 0; }
-          12% { opacity: .55; }
-          45% { opacity: .55; }
-          60%, 100% { transform: translateX(120%) translateY(120%) rotate(20deg); opacity: 0; }
-        }
-        @keyframes bottleGlassShimmer {
-          0%, 100% { opacity: .35; }
-          50% { opacity: .6; }
-        }
-        .bottle-label-shine { animation: bottleShineSweep 6s ease-in-out infinite; }
-        .bottle-glass-shimmer { animation: bottleGlassShimmer 5s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .bottle-label-shine, .bottle-glass-shimmer { animation: none; }
-        }
       `}</style>
 
       <Header />
