@@ -746,6 +746,100 @@ function BrandStory() {
   );
 }
 
+const FAQ_DE = [
+  {
+    q: "Sind eure Dosierungen sicher?",
+    a: "Jede Formel bewegt sich innerhalb der von der EFSA als unbedenklich eingestuften Höchstmengen — auch dort, wo wir über das gesetzliche Minimum hinausgehen. Nahrungsergänzungsmittel ersetzen keine ausgewogene, abwechslungsreiche Ernährung und keine ärztliche Behandlung. Bei Schwangerschaft, Stillzeit, bestehenden Erkrankungen oder Medikamenteneinnahme sprechen Sie vor der Einnahme mit Ihrer Ärztin oder Ihrem Arzt. Wir machen bewusst keine Aussagen darüber, was eine Formel heilt oder verhindert — das ist weder unsere Kompetenz noch in der EU zulässig. Was wir garantieren, ist Transparenz bei der Dosis selbst.",
+  },
+  {
+    q: "Woher stammen die Inhaltsstoffe, und was bedeutet „EU-GMP-zertifiziert“?",
+    a: "Jeder Rohstoff wird bis zum Lieferanten zurückverfolgt und vor der Verarbeitung auf Reinheit geprüft. Produziert wird ausschließlich in Anlagen mit EU-GMP-Zertifizierung (Good Manufacturing Practice) — einem Standard, der Herstellung, Hygiene und Dokumentation nach EU-Recht regelt und regelmäßig extern auditiert wird. Chargenprotokolle sind auf Anfrage einsehbar.",
+  },
+  {
+    q: "Wie schnell wird geliefert?",
+    a: "Bestellungen, die werktags bis 15 Uhr eingehen, verlassen unser Lager innerhalb von 24 Stunden. Innerhalb Deutschlands beträgt die Zustellzeit danach in der Regel 1–2 Werktage. Eine Sendungsverfolgung erhalten Sie automatisch per E-Mail.",
+  },
+  {
+    q: "Wie funktioniert die Rückgabe?",
+    a: "Ungeöffnete Produkte können innerhalb von 30 Tagen nach Erhalt zurückgesendet werden — die Rücksendung ist kostenlos. Schreiben Sie uns einfach, wir senden Ihnen ein Rücksendeetikett. Die Erstattung erfolgt innerhalb von 5 Werktagen nach Wareneingang auf die ursprüngliche Zahlungsmethode.",
+  },
+];
+
+function PlusMinus({ open }) {
+  return (
+    <span style={{ position: "relative", width: 14, height: 14, flexShrink: 0, marginTop: 4 }}>
+      <span style={{ position: "absolute", top: "50%", left: 0, width: 14, height: 1, background: C.gold, transform: "translateY(-50%)" }} />
+      <span
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: 0,
+          width: 1,
+          height: 14,
+          background: C.gold,
+          transform: `translateX(-50%) rotate(${open ? 90 : 0}deg)`,
+          transition: "transform 0.35s cubic-bezier(0.22,1,0.36,1)",
+        }}
+      />
+    </span>
+  );
+}
+
+function FAQItem({ item, isOpen, onToggle }) {
+  return (
+    <div style={{ borderBottom: `1px solid ${C.line}` }}>
+      <button
+        onClick={onToggle}
+        className="flex w-full text-left items-start justify-between"
+        style={{ padding: "26px 0", background: "none", border: "none", cursor: "pointer", gap: 24 }}
+      >
+        <span
+          style={{
+            fontFamily: "'Newsreader', serif",
+            fontStyle: isOpen ? "italic" : "normal",
+            fontWeight: 500,
+            fontSize: "clamp(16px,2vw,19px)",
+            color: C.cream,
+          }}
+        >
+          {item.q}
+        </span>
+        <PlusMinus open={isOpen} />
+      </button>
+      <div style={{ display: "grid", gridTemplateRows: isOpen ? "1fr" : "0fr", transition: "grid-template-rows 0.4s cubic-bezier(0.22,1,0.36,1)" }}>
+        <div style={{ overflow: "hidden" }}>
+          <p style={{ fontSize: 14.5, color: C.creamDim, lineHeight: 1.75, maxWidth: 580, paddingBottom: 28 }}>{item.a}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FAQSection() {
+  const [openIndex, setOpenIndex] = useState(0);
+
+  return (
+    <section style={{ background: C.ink, padding: "13vh 24px" }}>
+      <div className="max-w-3xl mx-auto">
+        <div style={{ marginBottom: 48 }}>
+          <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, letterSpacing: "0.12em", textTransform: "uppercase", color: C.gold, marginBottom: 16 }}>
+            Fragen &amp; Antworten
+          </div>
+          <h2 style={{ fontFamily: "'Newsreader', serif", fontWeight: 500, fontSize: "clamp(28px,3.4vw,42px)", color: C.cream, lineHeight: 1.2 }}>
+            Bevor Sie bestellen.
+          </h2>
+        </div>
+
+        <div style={{ borderTop: `1px solid ${C.line}` }}>
+          {FAQ_DE.map((item, i) => (
+            <FAQItem key={item.q} item={item} isOpen={openIndex === i} onToggle={() => setOpenIndex(openIndex === i ? -1 : i)} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function SoleneMerged() {
   return (
     <div style={{ minHeight: "100vh" }} id="top">
@@ -790,6 +884,7 @@ export default function SoleneMerged() {
       <BundleSection />
       <IngredientBreakdown />
       <BrandStory />
+      <FAQSection />
     </div>
   );
 }
