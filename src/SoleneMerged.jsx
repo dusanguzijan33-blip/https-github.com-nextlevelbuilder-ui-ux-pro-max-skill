@@ -840,6 +840,41 @@ function FAQSection() {
   );
 }
 
+const TRUST_FACTS_DE = [
+  "EU-GMP-zertifizierte Produktion — auditiert, nicht nur behauptet",
+  "Rückverfolgbare Rohstoffe bis zum Lieferanten",
+  "Vollständige Dosisangabe auf jedem Etikett — nichts bleibt ungenannt",
+  "Chargenprotokolle auf Anfrage einsehbar",
+];
+
+function SocialProofSection() {
+  return (
+    <section style={{ background: C.ink, padding: "13vh 24px" }}>
+      <div className="max-w-3xl mx-auto">
+        <div style={{ marginBottom: 48 }}>
+          <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, letterSpacing: "0.12em", textTransform: "uppercase", color: C.gold, marginBottom: 16 }}>
+            Geprüft, nicht bewertet
+          </div>
+          <h2 style={{ fontFamily: "'Bodoni Moda', serif", fontWeight: 500, fontSize: "clamp(28px,3.4vw,42px)", color: C.cream, lineHeight: 1.3 }}>
+            Wir haben noch keine Kundenstimmen. Aber alles, was wir behaupten, lässt sich nachprüfen.
+          </h2>
+        </div>
+
+        <div style={{ borderTop: "1px solid rgba(202,138,4,0.35)" }}>
+          {TRUST_FACTS_DE.map((fact) => (
+            <div key={fact} style={{ padding: "20px 0", borderBottom: "1px solid rgba(202,138,4,0.35)", fontSize: 16, color: C.creamDim, lineHeight: 1.5 }}>
+              {fact}
+            </div>
+          ))}
+          <div style={{ padding: "20px 0", borderBottom: "1px solid rgba(202,138,4,0.35)", fontFamily: "'IBM Plex Mono', monospace", fontSize: 13, fontStyle: "italic", color: C.taupe }}>
+            Kundenstimmen — folgen, sobald es echte gibt. Keine gekauften Bewertungen, keine Platzhalter-Sterne.
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function SoleneMerged() {
   return (
     <div style={{ minHeight: "100vh" }} id="top">
@@ -885,6 +920,7 @@ export default function SoleneMerged() {
       <IngredientBreakdown />
       <BrandStory />
       <FAQSection />
+      <SocialProofSection />
     </div>
   );
 }
