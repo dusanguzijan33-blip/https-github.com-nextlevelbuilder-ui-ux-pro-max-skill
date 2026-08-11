@@ -375,7 +375,7 @@ const PRODUCTS_DE = [
     stats: [["Kurkuma-Extrakt", "175mg (166mg Curcuminoide)"], ["Piperin", "9.5mg"], ["Vitamin C", "150mg · 188% NRV"]] },
 ];
 
-function FormulaSwitcher() {
+function FormulaSwitcher({ onAddToCart }) {
   const [activeKey, setActiveKey] = useState("mag");
   const active = PRODUCTS_DE.find((p) => p.key === activeKey);
 
@@ -444,7 +444,11 @@ function FormulaSwitcher() {
 
               <div className="flex items-center justify-between mt-6" style={{ maxWidth: 420 }}>
                 <span style={{ fontFamily: "'Newsreader', serif", fontSize: 26, color: C.textDark }}>€{active.price}</span>
-                <button className="uppercase" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, letterSpacing: "0.05em", background: C.gold, color: C.textDark, padding: "13px 24px", borderRadius: 2, border: "none", fontWeight: 600, cursor: "pointer" }}>
+                <button
+                  onClick={() => onAddToCart({ key: active.key, name: active.name, price: Number(active.price) })}
+                  className="uppercase"
+                  style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, letterSpacing: "0.05em", background: C.gold, color: C.textDark, padding: "13px 24px", borderRadius: 2, border: "none", fontWeight: 600, cursor: "pointer" }}
+                >
                   In den Warenkorb
                 </button>
               </div>
@@ -459,7 +463,7 @@ function FormulaSwitcher() {
   );
 }
 
-function BundleSection() {
+function BundleSection({ onAddToCart }) {
   const trio = ["mag", "vitc", "d3k2"].map((k) => PRODUCTS_DE.find((p) => p.key === k));
   const trioSum = trio.reduce((s, p) => s + Number(p.price), 0);
   const trioBundle = 47;
@@ -522,7 +526,11 @@ function BundleSection() {
                     {b.pct}% Ersparnis · Sie sparen €{b.save}
                   </div>
                 </div>
-                <button className="uppercase" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, letterSpacing: "0.05em", background: C.gold, color: C.textDark, padding: "13px 22px", borderRadius: 2, border: "none", fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>
+                <button
+                  onClick={() => onAddToCart({ key: `bundle-${b.num}`, name: b.name, price: b.bundle })}
+                  className="uppercase"
+                  style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, letterSpacing: "0.05em", background: C.gold, color: C.textDark, padding: "13px 22px", borderRadius: 2, border: "none", fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}
+                >
                   In den Warenkorb
                 </button>
               </div>
@@ -875,7 +883,186 @@ function SocialProofSection() {
   );
 }
 
+function MobileStickyCart({ itemCount, total }) {
+  const visible = itemCount > 0;
+  return (
+    <div
+      className="flex md:hidden items-center justify-between"
+      style={{
+        position: "fixed",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 60,
+        background: "rgba(28,25,23,0.97)",
+        backdropFilter: "blur(10px)",
+        WebkitBackdropFilter: "blur(10px)",
+        borderTop: `1px solid ${C.line}`,
+        padding: "14px 20px",
+        paddingBottom: "calc(14px + env(safe-area-inset-bottom))",
+        gap: 16,
+        transform: visible ? "translateY(0)" : "translateY(110%)",
+        transition: "transform 0.35s cubic-bezier(0.22,1,0.36,1)",
+        pointerEvents: visible ? "auto" : "none",
+      }}
+    >
+      <div>
+        <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, letterSpacing: "0.05em", color: C.creamDim, textTransform: "uppercase" }}>
+          {itemCount} {itemCount === 1 ? "Artikel" : "Artikel"}
+        </div>
+        <div style={{ fontFamily: "'Newsreader', serif", fontSize: 20, color: C.cream }}>€{total}</div>
+      </div>
+      <button
+        className="uppercase"
+        style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, letterSpacing: "0.05em", background: C.gold, color: C.textDark, padding: "13px 26px", borderRadius: 2, border: "none", fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}
+      >
+        Zur Kasse
+      </button>
+    </div>
+  );
+}
+
+function Footer() {
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  return (
+    <footer style={{ background: C.ink, borderTop: `1px solid ${C.line}`, padding: "10vh 24px 5vh" }}>
+      <div className="max-w-6xl mx-auto">
+        <div className="grid md:grid-cols-4 gap-12 md:gap-8">
+          <div>
+            <a href="#top" className="flex items-center gap-3">
+              <Seal size={22} color={C.gold} />
+              <span style={{ fontFamily: "'Bodoni Moda', serif", fontStyle: "italic", fontWeight: 500, fontSize: 19, color: C.cream }}>
+                Solene
+              </span>
+            </a>
+            <p style={{ fontSize: 13, color: C.taupe, lineHeight: 1.6, marginTop: 16, maxWidth: 220 }}>
+              Dosierungen, die man nachprüfen kann — nicht das gesetzliche Minimum.
+            </p>
+          </div>
+
+          <div>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: C.gold, marginBottom: 18 }}>
+              Navigation
+            </div>
+            <div className="flex flex-col gap-3">
+              {[
+                ["Formeln", "#formulas"],
+                ["Unsere Methode", "#method"],
+                ["Über uns", "#about"],
+              ].map(([label, href]) => (
+                <a key={label} href={href} style={{ fontSize: 14, color: C.creamDim }}>
+                  {label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: C.gold, marginBottom: 18 }}>
+              Rechtliches
+            </div>
+            <div className="flex flex-col gap-3">
+              {/*
+                TODO: Solene ist noch keine eingetragene Firma — es gibt
+                keine echte Anschrift/Handelsregisternummer für ein
+                Impressum und keinen finalen Text für die
+                Datenschutzerklärung. Absichtlich leere Links statt
+                erfundener Rechtstexte, bis das reale Unternehmen steht.
+              */}
+              <a href="#" style={{ fontSize: 14, color: C.creamDim }}>
+                Impressum
+              </a>
+              <a href="#" style={{ fontSize: 14, color: C.creamDim }}>
+                Datenschutz
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: C.gold, marginBottom: 18 }}>
+              Newsletter
+            </div>
+            <p style={{ fontSize: 13, color: C.taupe, lineHeight: 1.6, marginBottom: 16 }}>
+              Neue Formeln, Forschung, ehrliche Updates. Kein Spam.
+            </p>
+            {subscribed ? (
+              <p style={{ fontSize: 13.5, color: C.gold, fontStyle: "italic", fontFamily: "'Newsreader', serif" }}>
+                Danke — Sie hören von uns.
+              </p>
+            ) : (
+              // TODO: kein echter Versanddienst angebunden — bei Bestätigung
+              // aktuell nur lokaler UI-Zustand, keine E-Mail wird gespeichert.
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (email.trim()) setSubscribed(true);
+                }}
+                className="flex"
+                style={{ borderBottom: `1px solid ${C.line}` }}
+              >
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="ihre@email.de"
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    background: "none",
+                    border: "none",
+                    padding: "10px 0",
+                    fontSize: 13.5,
+                    color: C.cream,
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    outline: "none",
+                  }}
+                />
+                <button
+                  type="submit"
+                  className="uppercase"
+                  style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, letterSpacing: "0.05em", color: C.gold, background: "none", border: "none", cursor: "pointer", padding: "10px 4px", flexShrink: 0 }}
+                >
+                  Anmelden
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+
+        <div
+          className="flex flex-col md:flex-row md:items-center md:justify-between"
+          style={{ borderTop: `1px solid ${C.line}`, marginTop: "8vh", paddingTop: 28, gap: 12 }}
+        >
+          <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, color: C.taupe }}>
+            © {new Date().getFullYear()} Solene
+          </span>
+          <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, color: C.taupe }}>
+            EU-GMP-zertifizierte Herstellung
+          </span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
 export default function SoleneMerged() {
+  const [cart, setCart] = useState([]);
+  const itemCount = cart.reduce((s, i) => s + i.qty, 0);
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+  function addToCart(item) {
+    setCart((prev) => {
+      const existing = prev.find((i) => i.key === item.key);
+      if (existing) {
+        return prev.map((i) => (i.key === item.key ? { ...i, qty: i.qty + 1 } : i));
+      }
+      return [...prev, { ...item, qty: 1 }];
+    });
+  }
+
   return (
     <div style={{ minHeight: "100vh" }} id="top">
       <style>{`
@@ -915,12 +1102,17 @@ export default function SoleneMerged() {
         </div>
       </section>
 
-      <FormulaSwitcher />
-      <BundleSection />
+      <FormulaSwitcher onAddToCart={addToCart} />
+      <BundleSection onAddToCart={addToCart} />
       <IngredientBreakdown />
       <BrandStory />
       <FAQSection />
       <SocialProofSection />
+      <Footer />
+
+      {/* Mobile-only spacer so the fixed cart bar doesn't cover footer content */}
+      {itemCount > 0 && <div className="md:hidden" style={{ height: 78 }} />}
+      <MobileStickyCart itemCount={itemCount} total={total} />
     </div>
   );
 }
