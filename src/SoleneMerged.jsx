@@ -54,7 +54,7 @@ function Header() {
       style={{
         paddingTop: 20,
         paddingBottom: 20,
-        background: scrolled ? "rgba(250,250,249,0.85)" : "transparent",
+        background: scrolled ? "rgba(250,250,249,0.97)" : "transparent",
         backdropFilter: scrolled ? "blur(14px)" : "none",
         WebkitBackdropFilter: scrolled ? "blur(14px)" : "none",
         boxShadow: scrolled ? "0 8px 30px rgba(12,10,9,0.08)" : "none",
@@ -728,7 +728,7 @@ const STORY_DE = [
 
 function BrandStory() {
   return (
-    <section style={{ background: C.paper }}>
+    <section style={{ background: C.paper, borderTop: `1px solid ${C.lineOnPaper}` }}>
       {STORY_DE.map((s, i) => {
         const edgeRight = i % 2 === 1;
         return (
@@ -857,7 +857,7 @@ const TRUST_FACTS_DE = [
 
 function SocialProofSection() {
   return (
-    <section style={{ background: C.ink, padding: "13vh 24px" }}>
+    <section style={{ background: C.ink, padding: "13vh 24px", borderTop: `1px solid ${C.line}` }}>
       <div className="max-w-3xl mx-auto">
         <div style={{ marginBottom: 48 }}>
           <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, letterSpacing: "0.12em", textTransform: "uppercase", color: C.gold, marginBottom: 16 }}>
