@@ -33,13 +33,22 @@ export default {
   reserve: { k: 'EU-GMP-zertifiziert · dosiert nach Forschung', h: 'Kalibrieren Sie.', cta: 'Bestellen — €23' },
 
   // ---- assets: the render prompts the pipeline turns into 2 videos + 3 images ----
-  // No fal.ai key available for this build — hero + middle are Ken Burns pushes
-  // rendered from the brand's real studio photography (not stock, not AI) via
-  // gen_hero_frames.py / gen_middle_frames.py. These prompts are kept so a real
-  // bespoke render can replace them later without changing anything else.
+  // No fal.ai key was available for the last build — hero + middle were Ken
+  // Burns pushes rendered from the brand's real studio photography (not
+  // stock, not AI) via gen_hero_frames.py / gen_middle_frames.py.
+  //
+  // The prompts below are written for a REAL bespoke Seedance render: the
+  // still (hero.prompt) is the CLOSED capsule (this becomes the video's
+  // start frame), and hero.motion describes it opening (the end state). Do
+  // not describe the open/pouring capsule in `prompt` — that would make
+  // frame 0 already-open, defeating the state-change. The motion prompt
+  // repeats the exact colors/material mid-sentence on purpose: Seedance can
+  // drift the object's look partway through a transform, and restating
+  // "same black and cream, same gloss" is what the render laws mean by
+  // keeping START and END the same object.
   render: {
-    hero:   { prompt: 'A two-tone capsule (matte black half, cream half) open at the seam, fine beige powder pouring from both halves and meeting mid-air, on a clean light studio backdrop, gold foil rim at the seam, macro product photography, ultra-detailed, 3:2',
-              motion: 'slow constant push-in toward the point where the two powder streams meet, locked camera axis, no rotation, motion blur off' },
+    hero:   { prompt: 'A single two-tone pharmaceutical capsule, fully closed and sealed, matte obsidian-black half and pale cream half meeting at a thin gold foil ring exactly in the middle, floating upright at a slight diagonal angle, centered on a seamless pale grey studio backdrop, soft even directional light from the upper left, soft contact shadow beneath it, no powder visible, ultra-detailed macro product photography, sharp focus, 3:2',
+              motion: 'the capsule slowly separates into its two halves along its long axis, pulling apart at the gold seam with no rotation and no change in overall position; partway through, fine beige powder begins to spill from both open ends and falls in two converging streams that meet below the capsule; the two halves keep the exact same matte black and pale cream colors and the same glossy material the entire time; camera locked completely still on the seam, constant linear separation speed, no motion blur, no camera movement, no zoom' },
     middle: { prompt: 'A matte black supplement bottle with a cream label and gold border on a light studio backdrop, silver cap, sitting on a pale surface, soft directional light, ultra-detailed product photography, 16:9',
               motion: 'gentle breathing zoom toward the label and back, locked camera, seamless loop, motion blur off', loop: true },
     images: [
