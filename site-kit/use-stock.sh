@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/bash
 # use-stock.sh <set> <slug>   e.g. ./use-stock.sh warm mybrand
 cd "$(dirname "$0")"
 set=$1; slug=$2

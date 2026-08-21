@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/bash
 # deploy.sh — publish your site live in one command.
 # Your built site (dist/<slug>/) is SELF-CONTAINED: the HTML, the engine, and every
 # video and image are in that one folder. No Cloudinary, no external media host needed.

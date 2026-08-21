@@ -1,6 +1,7 @@
-#!/bin/zsh
+#!/bin/bash
 # build.sh — wires rendered assets + stamps the config onto the engine.
 # Run AFTER `node render.mjs` (or after ./use-stock.sh dropped stock into work/<slug>/).
+# Cross-platform: needs only node + ffmpeg/ffprobe (no macOS-only `sips`, no `bc`).
 cd "$(dirname "$0")"
 slug=$(node -e "import('./site.config.mjs').then(m=>process.stdout.write(m.default.slug))")
 style=$(node -e "import('./site.config.mjs').then(m=>process.stdout.write(m.default.style||'B'))")
@@ -16,11 +17,11 @@ else
   mkdir -p "$A/frames"; rm -f "$A/frames"/[0-9]*.jpg 2>/dev/null
   src="$W/hero/hero.mp4"
   dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src")
-  fps=$(echo "scale=4;120/$dur" | bc)
+  fps=$(node -e "console.log((120/$dur).toFixed(4))")
   ffmpeg -y -loglevel error -i "$src" -vf "fps=$fps,scale=1600:-2" -frames:v 120 "$A/frames/tmp_%03d.jpg"
   i=1; for f in "$A/frames"/tmp_*.jpg; do mv "$f" "$A/frames/$(printf '%04d' $i).jpg"; i=$((i+1)); done
-  w=$(sips -g pixelWidth "$A/frames/0001.jpg" | awk '/pixelWidth/{print $2}')
-  h=$(sips -g pixelHeight "$A/frames/0001.jpg" | awk '/pixelHeight/{print $2}')
+  w=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$A/frames/0001.jpg")
+  h=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$A/frames/0001.jpg")
   printf '{"count":120,"w":%s,"h":%s}' "$w" "$h" > "$A/frames/manifest.json"
   cp "$A/frames/0001.jpg" "$A/still.jpg"
 fi
