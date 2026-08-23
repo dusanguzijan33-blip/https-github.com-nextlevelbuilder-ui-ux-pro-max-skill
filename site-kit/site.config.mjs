@@ -6,13 +6,17 @@ export default {
   style: 'E',                     // exploded: the capsule opens, the dose is the point
 
   // ---- design (OKLCH; never #000/#fff; one committed accent) ----
-  // Solene's existing brand: warm paper background, dark ink text, gold accent.
-  // Light/clinical, not moody-dark — matches a transparency-first supplement brand
-  // better than the kit's default nocturnal palette, and matches the source photography
-  // (shot on a clean studio backdrop, not staged for a dark scene).
+  // Dark, not light. The first pass used a pale paper background to match the
+  // pale studio photography, and the result read as washed out: no contrast,
+  // no weight, and the hero captions sat invisibly on top of a light subject.
+  // Solene's own React build already proved the dark ink sections carry far
+  // more presence, so the site now commits to that: near-black warm ink
+  // ground, cream text, one gold accent. Every rendered asset is art-directed
+  // to the same charcoal backdrop so page and imagery share one environment
+  // instead of fighting each other.
   font: 'Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Hanken+Grotesk:wght@300;400;500',
   disp: "'Newsreader',serif", sans: "'Hanken Grotesk',sans-serif", dispW: 500, italic: true,
-  bg: 'oklch(0.97 0.004 75)', ink: 'oklch(0.22 0.01 50)', muted: 'oklch(0.55 0.02 60)', accent: 'oklch(0.68 0.13 75)',
+  bg: 'oklch(0.17 0.008 60)', ink: 'oklch(0.93 0.012 70)', muted: 'oklch(0.63 0.018 65)', accent: 'oklch(0.72 0.12 75)',
 
   // ---- copy ----
   eye: 'Sieben Formeln · EU-GMP-zertifiziert',
@@ -33,28 +37,50 @@ export default {
   reserve: { k: 'EU-GMP-zertifiziert · dosiert nach Forschung', h: 'Kalibrieren Sie.', cta: 'Bestellen — €23' },
 
   // ---- assets: the render prompts the pipeline turns into 2 videos + 3 images ----
-  // No fal.ai key was available for the last build — hero + middle were Ken
-  // Burns pushes rendered from the brand's real studio photography (not
-  // stock, not AI) via gen_hero_frames.py / gen_middle_frames.py.
   //
-  // The prompts below are written for a REAL bespoke Seedance render: the
-  // still (hero.prompt) is the CLOSED capsule (this becomes the video's
-  // start frame), and hero.motion describes it opening (the end state). Do
-  // not describe the open/pouring capsule in `prompt` — that would make
-  // frame 0 already-open, defeating the state-change. The motion prompt
-  // repeats the exact colors/material mid-sentence on purpose: Seedance can
-  // drift the object's look partway through a transform, and restating
-  // "same black and cream, same gloss" is what the render laws mean by
-  // keeping START and END the same object.
+  // Rewritten after the first real fal render came back looking like generic
+  // AI stock. Three specific failures drove every change below.
+  //
+  // 1. TEXT. The model invented brand names on the product ("NATURE'S
+  //    ESSENCE / DAILY WELLNESS CAPSULES", "PREMIUM HERBAL SUPPLEMENTS").
+  //    Image models cannot be trusted to render a real brand's lettering, so
+  //    now NOTHING generated carries text: every prompt ends with an explicit
+  //    no-text clause, the bottle is rendered with a BLANK label, and the
+  //    real Solene mark is composited on afterwards by
+  //    custom/brand_bottle.py where it can be pixel-exact.
+  //
+  // 2. INCONSISTENCY. The five assets came back in different lighting and on
+  //    different backdrops, so side by side they read as five unrelated stock
+  //    photos rather than one product. Every prompt now shares one locked art
+  //    direction (AD below): same charcoal backdrop, same key light, same
+  //    warm gold rim, same palette. custom/grade.py then pushes all five
+  //    through one grade so nothing drifts.
+  //
+  // 3. OBJECT DRIFT. In the hero the capsule changed colour (grey -> black),
+  //    changed material, and briefly duplicated into two capsules mid-clip.
+  //    hero.motion now restates the exact colours and the "one single
+  //    capsule, it never becomes two" constraint inside the motion prompt,
+  //    which is where Seedance actually reads it.
+  //
+  // Also note the middle video no longer shows the bottle at all. A moving
+  // label cannot be brand-corrected the way a still can, so the bottle now
+  // appears only as a still (g1), and the middle beat is a powder macro —
+  // same world, no text risk.
+  //
+  // AD (shared by every prompt): deep charcoal seamless backdrop, one soft
+  // directional key from the upper left, warm gold rim light, deep shadows,
+  // no text anywhere.
   render: {
-    hero:   { prompt: 'A single two-tone pharmaceutical capsule, fully closed and sealed, matte obsidian-black half and pale cream half meeting at a thin gold foil ring exactly in the middle, floating upright at a slight diagonal angle, centered on a seamless pale grey studio backdrop, soft even directional light from the upper left, soft contact shadow beneath it, no powder visible, ultra-detailed macro product photography, sharp focus, 3:2',
-              motion: 'the capsule slowly separates into its two halves along its long axis, pulling apart at the gold seam with no rotation and no change in overall position; partway through, fine beige powder begins to spill from both open ends and falls in two converging streams that meet below the capsule; the two halves keep the exact same matte black and pale cream colors and the same glossy material the entire time; camera locked completely still on the seam, constant linear separation speed, no motion blur, no camera movement, no zoom' },
-    middle: { prompt: 'A matte black supplement bottle with a cream label and gold border on a light studio backdrop, silver cap, sitting on a pale surface, soft directional light, ultra-detailed product photography, 16:9',
-              motion: 'gentle breathing zoom toward the label and back, locked camera, seamless loop, motion blur off', loop: true },
+    hero:   { prompt: 'A single two-tone pharmaceutical capsule, fully closed and sealed, matte obsidian-black half and pale cream half meeting at a thin gold foil ring exactly in the middle, floating upright at a slight diagonal angle, centered on a deep charcoal seamless backdrop, one soft directional key light from the upper left, warm gold rim light along the edge, deep shadows, no powder visible, ultra-detailed macro product photography, sharp focus, no text, no lettering, no label, no writing of any kind, 3:2',
+              motion: 'the single capsule slowly separates into its two halves along its long axis, pulling apart at the gold seam with no rotation and no change in position; partway through, fine pale beige powder begins to spill from both open ends and falls in two converging streams; it remains ONE capsule split into exactly two halves and never becomes two separate capsules; both halves keep the exact same matte obsidian-black and pale cream colours, the same glossy material and the same thin gold rim for the entire clip; the charcoal backdrop and the lighting never change; camera locked completely still on the seam, constant linear separation speed, no motion blur, no camera movement, no zoom, no text anywhere' },
+    middle: { prompt: 'Extreme macro of a small mound of fine pale beige supplement powder on a deep charcoal seamless surface, one soft directional key light from the upper left, warm gold rim light catching the top edge of the grains, deep shadows, shallow depth of field, ultra-detailed, no text, no lettering, no packaging, no label, 16:9',
+              motion: 'the finest grains on the surface drift and lift almost imperceptibly, as if in still air, then settle back exactly as they began; the powder colour and the charcoal background never change; camera locked completely still, constant speed, seamless loop, no motion blur, no zoom, no text anywhere', loop: true },
     images: [
-      'A matte amber-glass supplement bottle with a cream label, silver cap, light studio backdrop, ultra-detailed product photography, vertical',
-      'Macro of a cream capsule half with a gold foil rim, fine powder spilling out, light studio backdrop, ultra-detailed, vertical',
-      'A matte black capsule half with fine powder cascading out, gold foil rim, light studio backdrop, ultra-detailed product photography, wide',
+      // g1 — the bottle. Label is deliberately BLANK: custom/brand_bottle.py
+      // composites the real Solene seal and wordmark onto it afterwards.
+      'A matte obsidian-black supplement bottle with a brushed silver cap and a completely blank cream label with a thin gold border and no text on it, standing on a deep charcoal seamless surface, one soft directional key light from the upper left, warm gold rim light down one edge, deep shadows, ultra-detailed product photography, no text, no lettering, no writing, no logo, blank empty label, vertical',
+      'Extreme macro of one pale cream capsule half lying on its side with a thin gold foil rim and fine pale beige powder spilling from its open end, on a deep charcoal seamless surface, one soft directional key light from the upper left, warm gold rim light, deep shadows, shallow depth of field, ultra-detailed, no text, no lettering, no label, vertical',
+      'Extreme macro of one matte obsidian-black capsule half with a thin gold foil rim and fine pale beige powder cascading out of it, on a deep charcoal seamless surface, one soft directional key light from the upper left, warm gold rim light, deep shadows, ultra-detailed product photography, no text, no lettering, no label, vertical',
     ],
   },
 };

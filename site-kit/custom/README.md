@@ -1,35 +1,91 @@
-# Custom no-fal-key render path
+# Custom asset pipeline
 
-This build has no fal.ai key. Rather than falling back to a generic stock
-pack (liquid gold / nebula / lava — none of which are this product), the
-2 videos + 3 images are all derived from Solene's own real studio photography
-in `../raw/` (capsule.png, bottle.png), so the "photos are used properly"
-this time: they drive the actual hero motion, not just a static thumbnail.
+Two extra steps that run between the kit's `render.mjs` and `build.sh`. Both
+exist because of specific failures in the first real fal render, documented in
+`../site.config.mjs`.
 
-## Regenerating
+## The problem they solve
+
+The first render came back looking like generic AI stock, for three reasons:
+
+1. **Invented brand names.** Asked for a Solene bottle, the image model wrote
+   "NATURE'S ESSENCE / DAILY WELLNESS CAPSULES" and "PREMIUM HERBAL
+   SUPPLEMENTS" on the labels. Image models cannot render a real brand's
+   lettering.
+2. **Five different shoots.** Each asset came back in its own lighting on its
+   own backdrop, so together they read as unrelated stock photos.
+3. **Object drift in the hero.** The capsule went grey → black, changed
+   material, and briefly duplicated into two capsules mid-clip.
+
+(3) is addressed in the prompts. (1) and (2) are addressed here.
+
+## Order
 
 ```bash
 cd site-kit
-node stamp.mjs                              # creates dist/<slug>/ from site.config.mjs
-python3 custom/gen_hero_frames.py <slug>     # 120-frame hero push-in -> dist/<slug>/assets/frames/
-python3 custom/gen_middle_video.py <slug>    # 6s middle-band loop -> dist/<slug>/assets/sec/hero.mp4
+node render.mjs                      # fal: 2 videos + 3 images
+python3 custom/brand_bottle.py       # real Solene mark onto the blank label
+python3 custom/grade.py              # one grade across all three stills
+bash build.sh                        # assemble the site
 ```
 
-Then the 3 static images (g1/g2/g3) — simple crops, no script needed:
+`brand_bottle.py` and `grade.py` are order-independent; the grade is gentle
+enough not to damage the overlay.
 
-- `g1.jpg`: `raw/bottle.png`, the amber-glass bottle variant already generated
-  for the React build (`src/assets/solene-bottle-amber.jpg` in the repo root),
-  full bottle, resized to 1000×1250.
-- `g2.jpg`: `raw/capsule.png` cropped to box `(760, 60, 1330, 810)`, a macro
-  of the cream capsule half + gold rim, resized to 1000×1250.
-- `g3.jpg`: `raw/capsule.png` cropped to box `(150, 40, 1000, 760)`, a wider
-  plate of the dark capsule half + powder, resized to 1600×1000.
+Both need Pillow and NumPy:
 
-Copy all three into `dist/<slug>/assets/` as `g1.jpg`, `g2.jpg`, `g3.jpg`.
+```bash
+pip install pillow numpy
+```
 
-## If a fal.ai key becomes available later
+## brand_bottle.py
 
-`site.config.mjs`'s `render` block already has prompts written to match this
-same product (open capsule, powder pour, bottle with label) — point
-`render.mjs` at it as normal and it replaces this custom path with true
-bespoke Nano Banana / Seedance renders.
+The bottle is now rendered with a **blank** label on purpose. This script
+composites the real identity onto it: the Solene seal (the off-centre dot in a
+ruled circle — the asymmetry is the mark, so it is reproduced from the header
+SVG rather than approximated), the wordmark, a hairline rule, the product line
+and the dose.
+
+The label position is `LABEL` at the top of the file, expressed as fractions
+of the image so it survives any render size. If the overlay lands off the
+label:
+
+```bash
+python3 custom/brand_bottle.py --preview
+```
+
+writes `work/<slug>/g1-branded-preview.jpg` with a red guide box, without
+touching `g1.jpg`. Adjust `LABEL`, re-run, repeat.
+
+The product line auto-shrinks to fit inside the gold keyline, so longer names
+across the seven formulas do not overflow it.
+
+## grade.py
+
+Pushes all three stills through one grade: same black point, same warm cast,
+same contrast curve, same vignette. Deliberately gentle — the goal is that the
+set reads as one shoot, not a look.
+
+Notable detail: the top percentile is anchored at 0.94 rather than pure white,
+and the warm pass is scaled by remaining headroom. Without both, bright
+product highlights clipped to 255 and lost all detail.
+
+Writes `work/<slug>/contact-sheet.jpg` so the three can be judged side by
+side, which is the only way to actually see whether they cohere.
+
+```bash
+python3 custom/grade.py --check   # contact sheet only, no files modified
+```
+
+## Fallback: no fal key
+
+`gen_hero_frames.py` and `gen_middle_video.py` build the hero scrub sequence
+and middle loop as Ken Burns pushes over the stills in `../raw/`, with no API
+calls. Lower ceiling (camera move over a fixed image, not a real state
+change), but free and completely predictable.
+
+```bash
+node stamp.mjs
+python3 custom/gen_hero_frames.py <slug>
+python3 custom/gen_middle_video.py <slug>
+```
