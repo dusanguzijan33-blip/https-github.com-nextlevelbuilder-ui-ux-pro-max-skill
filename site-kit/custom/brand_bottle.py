@@ -12,6 +12,21 @@ where it is vector-sharp and exactly the mark used in the site header: the
 Solene seal (an off-centre dot inside a ruled circle — the calibration mark),
 the wordmark, a hairline rule, and the product line.
 
+The label layout follows SOLENE-DESIGN-SYSTEM.md exactly, top to bottom:
+
+    1. seal mark (gold, the exact SVG from the code)
+    2. two small pill badges, thin gold outline and no fill, carrying the key
+       facts a buyer scans for in a second: ingredient and capsule count
+    3. SOLENE wordmark
+    4. thin gold rule
+    5. full formula name
+    6. dose and %NRV
+
+Per the design system, numbers never sit in the display serif — the badges,
+the dose and the %NRV are all monospace, the wordmark and formula name are
+not. The pill shape is allowed here and only here: as a bordered badge on the
+label. It is explicitly banned as a filled tab button elsewhere in the UI.
+
 Usage:  python3 custom/brand_bottle.py            # brands work/<slug>/g1.jpg in place
         python3 custom/brand_bottle.py --preview  # writes g1-branded-preview.jpg instead
 
@@ -28,16 +43,21 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.join(HERE, '..')
 
-GOLD = (202, 138, 4)
-INK = (28, 25, 23)
+# straight from SOLENE-DESIGN-SYSTEM.md
+GOLD = (202, 138, 4)          # #CA8A04
+INK = (28, 25, 23)            # #1C1917
+TEXT_DARK = (12, 10, 9)       # #0C0A09
+TAUPE = (120, 113, 108)       # #78716C
 
 # Where the blank label sits on the generated bottle, as fractions of the
 # image. Tuned for the vertical (3:4) bottle render the config asks for.
 LABEL = (0.20, 0.42, 0.80, 0.74)
 
 WORDMARK = 'SOLENE'
-PRODUCT = 'MAGNESIUM BISGLYCINAT'
-DOSE = '320 mg'
+BADGE_L = 'MAGNESIUM'
+BADGE_R = '60 KAPSELN'
+PRODUCT = 'Magnesium Bisglycinat'
+DOSE = '320 mg · 85% NRV'
 
 
 def _slug():
@@ -46,14 +66,36 @@ def _slug():
     return m.group(1) if m else 'solene'
 
 
-def _font(size, bold=False):
-    """Best available serif; falls back through common Linux/macOS/Windows paths."""
-    candidates = [
-        '/usr/share/fonts/truetype/dejavu/DejaVuSerif%s.ttf' % ('-Bold' if bold else ''),
-        '/usr/share/fonts/truetype/liberation/LiberationSerif-%s.ttf' % ('Bold' if bold else 'Regular'),
-        '/System/Library/Fonts/Supplemental/Times New Roman%s.ttf' % (' Bold' if bold else ''),
-        'C:\\Windows\\Fonts\\times%s.ttf' % ('bd' if bold else ''),
-    ]
+def _font(size, italic=False, mono=False):
+    """Closest local stand-in for the design system's type roles.
+
+    The real faces (Bodoni Moda, Newsreader, IBM Plex Mono) are webfonts and
+    are not installed on a typical machine, so this falls back through the
+    serif / mono families that ship with Linux, macOS and Windows. The role
+    split still holds: serif for the wordmark and formula name, monospace for
+    every number, which is the rule that actually matters.
+    """
+    if mono:
+        candidates = [
+            '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf',
+            '/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf',
+            '/System/Library/Fonts/Menlo.ttc',
+            'C:\\Windows\\Fonts\\consola.ttf',
+        ]
+    elif italic:
+        candidates = [
+            '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf',
+            '/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf',
+            '/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf',
+            'C:\\Windows\\Fonts\\timesi.ttf',
+        ]
+    else:
+        candidates = [
+            '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',
+            '/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf',
+            '/System/Library/Fonts/Supplemental/Times New Roman.ttf',
+            'C:\\Windows\\Fonts\\times.ttf',
+        ]
     for c in candidates:
         if os.path.exists(c):
             try:
@@ -61,6 +103,28 @@ def _font(size, bold=False):
             except Exception:
                 pass
     return ImageFont.load_default()
+
+
+def _tracked(d, text, font, cx, y, fill, track):
+    """Draw centred text with letterspacing. PIL has no tracking of its own."""
+    total = d.textlength(text, font=font) + track * (len(text) - 1)
+    x = cx - total / 2
+    for ch in text:
+        d.text((x, y), ch, font=font, fill=fill)
+        x += d.textlength(ch, font=font) + track
+    return total
+
+
+def _pill(d, cx, cy, text, font, track, pad_x, pad_y):
+    """A bordered badge: thin gold outline, no fill. Returns its width."""
+    tw = d.textlength(text, font=font) + track * (len(text) - 1)
+    th = font.size
+    x0, y0 = cx - tw / 2 - pad_x, cy - th / 2 - pad_y
+    x1, y1 = cx + tw / 2 + pad_x, cy + th / 2 + pad_y
+    d.rounded_rectangle([x0, y0, x1, y1], radius=(y1 - y0) / 2,
+                        outline=GOLD, width=max(1, int(th * 0.06)))
+    _tracked(d, text, font, cx, cy - th * 0.62, TAUPE, track)
+    return x1 - x0
 
 
 def draw_seal(d: ImageDraw.ImageDraw, cx, cy, r, color=GOLD, width=1):
@@ -102,51 +166,56 @@ def brand(im: Image.Image, preview=False) -> Image.Image:
     d.rectangle([x0 + inset, y0 + inset, x1 - inset, y1 - inset],
                 outline=GOLD, width=max(1, int(lw_ * 0.004)))
 
-    # seal, upper third
-    seal_r = lh_ * 0.115
-    seal_cy = y0 + lh_ * 0.26
-    draw_seal(d, cx, seal_cy, seal_r)
+    # 1. seal
+    draw_seal(d, cx, y0 + lh_ * 0.155, lh_ * 0.085)
 
-    # wordmark
-    f_wm = _font(int(lh_ * 0.20))
-    tw = d.textlength(WORDMARK, font=f_wm)
-    # letterspacing by hand: PIL has no tracking, so draw glyph by glyph
-    track = lh_ * 0.022
-    total = tw + track * (len(WORDMARK) - 1)
-    tx = cx - total / 2
-    ty = y0 + lh_ * 0.44
-    for ch in WORDMARK:
-        d.text((tx, ty), ch, font=f_wm, fill=INK)
-        tx += d.textlength(ch, font=f_wm) + track
+    # 2. the two fact badges, side by side. Monospace, per the design system:
+    #    anything a buyer reads as data never sits in the display serif.
+    f_b = _font(int(lh_ * 0.048), mono=True)
+    btrack = f_b.size * 0.10
+    pad_x, pad_y = lh_ * 0.030, lh_ * 0.022
+    w_l = d.textlength(BADGE_L, font=f_b) + btrack * (len(BADGE_L) - 1) + pad_x * 2
+    w_r = d.textlength(BADGE_R, font=f_b) + btrack * (len(BADGE_R) - 1) + pad_x * 2
+    gap = lh_ * 0.035
+    badge_cy = y0 + lh_ * 0.315
+    left_cx = cx - (w_l + w_r + gap) / 2 + w_l / 2
+    _pill(d, left_cx, badge_cy, BADGE_L, f_b, btrack, pad_x, pad_y)
+    _pill(d, left_cx + w_l / 2 + gap + w_r / 2, badge_cy, BADGE_R, f_b, btrack, pad_x, pad_y)
 
-    # hairline rule
-    rule_y = y0 + lh_ * 0.70
+    # 3. wordmark
+    f_wm = _font(int(lh_ * 0.165), italic=True)
+    _tracked(d, WORDMARK, f_wm, cx, y0 + lh_ * 0.415, INK, lh_ * 0.020)
+
+    # 4. hairline rule
+    rule_y = y0 + lh_ * 0.645
     rule_w = lw_ * 0.16
     d.line([cx - rule_w / 2, rule_y, cx + rule_w / 2, rule_y],
-           fill=GOLD, width=max(1, int(lh_ * 0.008)))
+           fill=GOLD, width=max(1, int(lh_ * 0.007)))
 
-    # Product line. Shrink to fit inside the keyline rather than overflowing:
-    # product names vary a lot in length across the seven formulas, and at a
-    # fixed size the longer ones ran straight through the gold border.
+    # 5. Formula name. Shrinks to fit inside the keyline rather than
+    #    overflowing: names vary a lot across the seven formulas, and at a
+    #    fixed size the longer ones ran straight through the gold border.
     max_w = lw_ - inset * 2 - lw_ * 0.10
-    size = int(lh_ * 0.072)
+    size = int(lh_ * 0.075)
     while size > 8:
         f_p = _font(size)
-        ptrack = size * 0.14
+        ptrack = size * 0.05
         ptotal = d.textlength(PRODUCT, font=f_p) + ptrack * (len(PRODUCT) - 1)
         if ptotal <= max_w:
             break
         size -= 1
-    px = cx - ptotal / 2
-    py = y0 + lh_ * 0.765
-    for ch in PRODUCT:
-        d.text((px, py), ch, font=f_p, fill=(60, 55, 52))
-        px += d.textlength(ch, font=f_p) + ptrack
+    _tracked(d, PRODUCT, f_p, cx, y0 + lh_ * 0.700, TEXT_DARK, ptrack)
 
-    # Dose sits below the product line but still clear of the bottom keyline.
-    f_d = _font(int(lh_ * 0.062))
-    dw = d.textlength(DOSE, font=f_d)
-    d.text((cx - dw / 2, y0 + lh_ * 0.848), DOSE, font=f_d, fill=(138, 98, 6))
+    # 6. dose and %NRV, monospace, clear of the bottom keyline
+    size = int(lh_ * 0.055)
+    while size > 7:
+        f_d = _font(size, mono=True)
+        dtrack = size * 0.06
+        dtotal = d.textlength(DOSE, font=f_d) + dtrack * (len(DOSE) - 1)
+        if dtotal <= max_w:
+            break
+        size -= 1
+    _tracked(d, DOSE, f_d, cx, y0 + lh_ * 0.830, (138, 98, 6), dtrack)
 
     return im
 
